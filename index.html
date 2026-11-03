@@ -368,25 +368,25 @@
         <div class="station s1">
           <div class="lbl">Erb's point · peripheral nerve</div>
           <div class="comp">N9</div>
-          <div class="lat">10.8 ms · 4.3 µV</div>
+          <div class="lat">typically about 10 ms</div>
         </div>
         <div class="station s2">
           <div class="lbl">Cervical spinal cord</div>
           <div class="comp">N13</div>
-          <div class="lat">17.8 ms · 3.5 µV</div>
+          <div class="lat">typically about 13 ms</div>
         </div>
         <div class="station s3">
           <div class="lbl">Somatosensory cortex</div>
           <div class="comp">N20</div>
-          <div class="lat">20.0 ms · 6.6 µV</div>
+          <div class="lat">typically about 20 ms</div>
         </div>
       </div>
 
       <div class="cct">
         <div class="big">Central conduction time · <em id="cctVal">— ms</em></div>
-        <div class="note">This is N20 minus N9, a direct measure of how intact the spinal cord and brainstem pathway is. Clinicians use it during spinal surgery and to help diagnose conditions like MS.</div>
+        <div class="note">This is N20 minus the cervical N13, a direct measure of how intact the spinal cord and brainstem pathway is. Clinicians use it during spinal surgery and to help diagnose conditions like MS.</div>
       </div>
-      <div class="src-tag">Real components from <a href="https://github.com/harshitha-purama/sep-pipeline" target="_blank" rel="noopener">sep-pipeline</a> · OpenNeuro ds004388. All five sit within published normative ranges.</div>
+      <div class="src-tag">Illustrative timing from the clinical literature. My own analysis of OpenNeuro ds004388 is in <a href="https://github.com/harshitha-purama/sep-pipeline" target="_blank" rel="noopener">sep-pipeline</a>, and its peak picks are being revised.</div>
     </div>
   </div>
 </section>
@@ -615,12 +615,12 @@ const viz = {
 
 const projects = [
   {
-    id:'mmg', viz:'mmg', domain:'MULTIMODAL · FES', eng:false, private:true, num:'01',
+    id:'mmg', viz:'mmg', domain:'MULTIMODAL · FES', eng:false, num:'01',
     title:'MMG + HRV Readiness Pipeline', sub:'Toward adaptive closed-loop FES',
-    blurb:'The pipeline behind my current work. It reads autonomic state from real ECG and neuromuscular state from MMG, then classifies a combined readiness state that an adaptive FES controller can act on.',
+    blurb:'The pipeline behind my current work. It reads autonomic state from real ECG and neuromuscular state from simulated MMG, then classifies a combined readiness state that an adaptive FES controller can act on.',
     metrics:[['MMG + HRV','fused'],['4','readiness states'],['270','real HRV windows']],
     tags:['Python','wfdb','HRV','Wavelet','SVM'],
-    repo:'',
+    repo:'https://github.com/harshitha-purama/MMG-HRV-Signal-Processing-Pipeline',
     body:[
       ['p','Most FES rehabilitation runs open-loop, where stimulation follows a fixed schedule no matter what the patient is doing. This pipeline is a step toward closing that loop. It estimates a neurophysiological readiness state and maps it to an FES action: raise intensity, hold, reduce, or run an arousal protocol.'],
       ['h4','Two signals, chosen on purpose'],
@@ -664,8 +664,8 @@ const projects = [
   {
     id:'bci', viz:'bci', domain:'EEG · BCI', eng:false, num:'04',
     title:'BCI Soft-Glove, Idle State', sub:'FBCSP EEG decoding, rebuilt from scratch',
-    blurb:'I rebuilt the EEG decoding core of a stroke-rehab BCI glove paper (NUS) from scratch, then kept pushing until it broke. That is how the idle-state problem showed up, which the offline evaluation completely hides.',
-    metrics:[['82%','FBCSP accuracy'],['79 to 13%','false triggers'],['6x','fewer false fires']],
+    blurb:'I rebuilt the EEG decoding core of a stroke-rehab BCI glove paper (NUS) from scratch, then kept pushing until it broke. That is how the idle-state problem showed up, which offline evaluation hides.',
+    metrics:[['82%','FBCSP accuracy'],['9','subjects'],['2 sessions','train and test']],
     tags:['Python','NumPy','SciPy','FBCSP','Motor imagery'],
     repo:'https://github.com/harshitha-purama/bci-glove-idle-state',
     body:[
@@ -673,25 +673,25 @@ const projects = [
       ['h4','A result that matched the literature'],
       ['p','Mean accuracy came out around 82% (GaussianNB 81.7, LDA 81.9, SVM 82.1). What mattered more to me was that the pattern of easy versus hard subjects matched the known behaviour of this exact dataset, which is evidence the spatial filtering was picking up real sensorimotor rhythm structure rather than overfitting noise.'],
       ['h4','Where it gets interesting'],
-      ['p','A pseudo-online simulation slid a 2 second window across continuous EEG every 200 ms. The plain decoder detected movement 88% of the time, but it also false-triggered on rest 79% of the time, because a forced binary classifier can never say "neither". This is the idle-state problem, and offline evaluation never exposes it.'],
-      ['ul',['I added a second FBCSP and LDA gate trained to tell rest apart from motor imagery.','False triggers dropped from 79% to about 13%, roughly six times fewer, and it held across all nine subjects.','The honest trade-off was that detection fell from 88% to 68% and latency went from 0.5 to 0.78 seconds.','There is no leakage. The gate trains on one session and every number is measured on a separate test session recorded on a different day.']]
+      ['p','A pseudo-online simulation slid a 2 second window across continuous EEG every 200 ms. The plain decoder fired on rest far too often, because a forced binary classifier can never say "neither". This is the idle-state problem, and offline evaluation never exposes it.'],
+      ['ul',['I added a second FBCSP and LDA gate trained to tell rest apart from motor imagery.','The gate cut false triggers sharply, at the cost of lower detection, and the effect varied a lot by subject.','While reviewing this I found my evaluation measured latency to the start of the deciding window and scored rest without the debounce. Real decision time is about 3 seconds. I fixed the evaluation and am rerunning it, so final numbers will go here.','There is no leakage. The gate trains on one session and every number is measured on a separate test session recorded on a different day.']]
     ]
   },
   {
     id:'sep', viz:'sep', domain:'EVOKED POTENTIALS', eng:false, num:'05',
     title:'SEP Cross-Modal Pipeline', sub:'Somatosensory potentials across EEG, ESG and ENG',
     blurb:'Follows a somatosensory signal through three recordings taken at the same time (peripheral nerve, spinal cord and cortex) and measures the central conduction time clinicians use to check that the pathway is intact.',
-    metrics:[['9.2 ms','conduction time'],['5 of 5','components in range'],['3','recording modalities']],
+    metrics:[['3','recording modalities'],['500','averaged trials'],['1','subject so far']],
     tags:['Python','MNE','mne-bids','pingouin','OpenNeuro'],
     repo:'https://github.com/harshitha-purama/sep-pipeline',
     body:[
       ['p','This analyses somatosensory evoked potentials from OpenNeuro ds004388 (median nerve stimulation) across three modalities captured together: ENG at Erb\'s point (peripheral nerve), ESG over the cervical spine (spinal cord) and EEG at the scalp (cortex).'],
       ['h4','The ascending pathway'],
-      ['p','Every stage of the signal\'s journey leaves a measurable deflection. All five components landed inside published clinical ranges.'],
-      ['ul',['N9 at 10.8 ms, 4.3 \u00b5V, at the peripheral nerve (Erb\'s point)','N13 at 17.8 ms, 3.5 \u00b5V, at the spinal cord','N20 at 20.0 ms, 6.6 \u00b5V, at the somatosensory cortex','P25 at 30.0 ms and N35 at 43.4 ms, both later cortical processing']],
-      ['p','Central conduction time is N20 minus N9, which comes to 9.2 ms and sits inside the healthy-adult range. It is the clinical measure used to monitor spinal surgery and to help diagnose conditions like MS.'],
+      ['p','Every stage of the signal\'s journey should leave a measurable deflection. My first pass picked the largest value across all channels, and that turned out to be unreliable: polarities did not match the component labels and the N13 sat at the edge of its search window.'],
+      ['ul',['I am redoing it with fixed anatomical channels and proper stimulus artefact handling.','Results will go here once that analysis has run across several subjects.']],
+      ['p','The target measure is central conduction time, the N13 to N20 interval, which clinicians use to monitor spinal surgery and to help diagnose conditions like MS.'],
       ['h4','Rigor'],
-      ['p','Each modality gets its own filter settings because EEG, ESG and ENG have different frequency content. I used a 50 Hz notch, averaged over 500 trials, and ran an ICC(A,1) reliability analysis where the mid-latency components reached excellent reliability above 0.90.']
+      ['p','Each modality gets its own filter settings because EEG, ESG and ENG have different frequency content. I used a 50 Hz notch and averaged over 500 trials.']
     ]
   },
   {
@@ -713,7 +713,7 @@ const projects = [
     id:'biomotion', viz:'biomotion', domain:'NEURO · MOTOR', eng:false, num:'07',
     title:'BioMotion', sub:'Webcam-based quantitative motor assessment',
     blurb:'Turns a regular webcam into a motor-assessment tool. MediaPipe tracks both hands (42 landmarks) and classical signal processing turns them into five clinical-style metrics, with no dataset and no trained model.',
-    metrics:[['3.5 Hz','live tremor peak'],['5','motor metrics'],['~2%','2 Hz error']],
+    metrics:[['5','motor metrics'],['2.05 Hz','at a 2 Hz target'],['4.98 Hz','at a 5 Hz target']],
     tags:['Python','MediaPipe','FFT/Welch','SciPy','Web demo'],
     repo:'https://github.com/harshitha-purama/biomotion',
     body:[
@@ -721,7 +721,7 @@ const projects = [
       ['h4','What it does'],
       ['p','It tracks up to two hands in real time and treats the landmarks as time-series signals, so the landmarks are the sensor and not the final output. From them it pulls tremor frequency (FFT/Welch peak-picking), tap rate and rhythm, amplitude and speed decrement (following the MDS-UPDRS item 3.6 method), per-finger range of motion, and a left/right asymmetry index.'],
       ['h4','Validation, honestly'],
-      ['ul',['A metronome check gave 2.04 Hz for a 2 Hz target (about 2% error), and a still hand correctly showed no peak.','In the live demo the left hand read 3.52 Hz and the right read 3.02 Hz, with sustained in-band peaks measured live rather than after the fact.','I found and fixed two real bugs: a naive peak-search that reported the band edge, and slow arm drift that was swamping the tremor, fixed with a high-pass filter.','I put the limits up front. There is a roughly 5 to 6 Hz ceiling at 20 fps because of Nyquist, and it was only validated on a healthy participant.']],
+      ['ul',['A metronome check gave 2.05 Hz for a 2 Hz target and 4.98 Hz for a 5 Hz target, and a still hand correctly showed no peak. The 3 Hz recording was ambiguous, with two near-equal peaks, so it needs repeating.','I found and fixed two real bugs: a naive peak-search that reported the band edge, and slow arm drift that was swamping the tremor, fixed with a high-pass filter.','I put the limits up front. At about 21 fps the Nyquist limit is about 10 Hz, it has one recording per frequency, and it was only tested on a healthy participant.']],
       ['p','It is a research prototype for quantitative motor assessment, not a diagnostic tool.']
     ]
   },
@@ -733,11 +733,11 @@ const projects = [
     tags:['Python','scikit-learn','SciPy','Random Forest'],
     repo:'https://github.com/harshitha-purama/cp-gait-imu-analysis',
     body:[
-      ['p','A five-stage pipeline runs from raw 100 Hz IMU, through a Butterworth low-pass, into 117 features, then leave-one-subject-out classification, and finally publication-quality figures. It separates healthy, hemiplegic, diplegic and ataxic CP gait.'],
+      ['p','A five-stage pipeline runs from raw 100 Hz IMU, through a Butterworth low-pass, into 117 features, then leave-one-subject-out classification, and finally a set of figures. It separates healthy, hemiplegic, diplegic and ataxic CP gait.'],
       ['h4','Features that mean something'],
       ['p','These are not generic statistics. Each feature was chosen because it carries clinical meaning: cadence variability (rhythm regulation, higher in ataxic CP), symmetry index (hemiplegic detection), double-support fraction (balance), sample entropy (motor-disorder severity), freeze index, and inter-limb lag.'],
       ['h4','Honest framing'],
-      ['ul',['RF and Linear SVM hit 100% on the synthetic data, because the class differences are ground-truth encoded there.','I documented clearly that real clinical IMU data should land around 85 to 95% with this feature set.','There is a drop-in path for real data (Daphnet, GaitMotion) with the exact schema needed.']],
+      ['ul',['RF and Linear SVM hit 100% on the synthetic data, because the class differences are ground-truth encoded there.','That score only shows the code works. It says nothing about real patients, which needs real IMU data.','There is a drop-in path for real data (Daphnet, GaitMotion) with the exact schema needed.']],
       ['p','Seven figures come out of it, including SMV per class, feature-importance ranking, confusion matrices and a symmetry radar across all four classes.']
     ]
   },
@@ -849,8 +849,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&back.classList.cont
     ticksG.innerHTML+=`<line x1="${xx}" y1="196" x2="${xx}" y2="204" stroke="var(--line-strong)"/><text x="${xx}" y="222" text-anchor="middle">${t}</text>`;
   }
   const comps=[
-    {t:10.8,amp:70,c:'var(--amber)',id:'b1',lbl:'N9'},
-    {t:17.8,amp:82,c:'var(--violet)',id:'b2',lbl:'N13'},
+    {t:10,amp:70,c:'var(--amber)',id:'b1',lbl:'N9'},
+    {t:13,amp:82,c:'var(--violet)',id:'b2',lbl:'N13'},
     {t:20.0,amp:110,c:'var(--signal)',id:'b3',lbl:'N20'}
   ];
   function bumpPath(t,amp){
@@ -890,11 +890,11 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&back.classList.cont
       if(k<1&&!reduce){requestAnimationFrame(frame);}
       else{
         pulse.setAttribute('r','0');
-        cctVal.textContent='9.2 ms';
+        cctVal.textContent='about 7 ms';
         running=false; btn.disabled=false;
       }
     }
-    if(reduce){cctVal.textContent='9.2 ms';running=false;btn.disabled=false;}
+    if(reduce){cctVal.textContent='about 7 ms';running=false;btn.disabled=false;}
     else requestAnimationFrame(frame);
   }
   btn.addEventListener('click',fire);
