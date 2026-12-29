@@ -82,7 +82,6 @@ nav a{display:inline-flex;align-items:center;min-height:44px;font-weight:500;tex
 .bar i{display:block;height:30px;background:var(--soft);border-radius:0 4px 4px 0}.bar.on i{background:var(--mark)}
 .bar b{font:700 22px "Familjen Grotesk",sans-serif}.bar span{grid-column:1/-1;font-size:15px;margin-bottom:-6px}
 .fig h4+ .bar{margin-top:10px}.fig h4:not(:first-child){margin-top:28px}
-.ppl{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.ppl i{width:13px;height:13px;border-radius:50%;background:var(--soft)}.ppl.on i{background:var(--mark)}
 .grids{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(10px,2vw,22px);margin-top:18px}
 .grids svg{width:100%;display:block}.grids b{display:block;font:700 clamp(22px,3vw,32px)/1.1 "Familjen Grotesk",sans-serif;margin-top:12px}.grids span{font-size:14px;line-height:1.35;display:block;margin-top:4px}
 @media(max-width:680px){.job{grid-template-columns:minmax(0,1fr)}}
@@ -114,17 +113,17 @@ nav a{display:inline-flex;align-items:center;min-height:44px;font-weight:500;tex
 
   <article class="job">
     <div>
-      <h3>Why healthy training data fails stroke patients</h3>
-      <p>Many brain-computer interfaces are developed on healthy volunteers. I tested what happens when a left/right-hand imagery decoder trained that way meets the people it is meant to help.</p>
-      <p>Accuracy <strong>dropped toward chance</strong>. A decoder has to be adapted to stroke patients’ EEG before it can be useful in rehabilitation.</p>
-      <p class="lim">Public recordings from two separate studies, which also used different electrode set-ups. Code is available on request.</p>
+      <h3>Does a decoder trained on healthy people work after stroke?</h3>
+      <p>Many brain-computer interfaces are developed on healthy volunteers. I trained a left/right-hand imagery decoder on 100 healthy people, then tested it on people it had never seen.</p>
+      <p>It scored <strong>71% on new healthy people but only 53% on stroke patients</strong>, close to guessing. Training on other stroke patients didn’t help either, at 51%, so more work is needed to find out why.</p>
+      <p class="lim">46 acute stroke patients, 40 trials each. The two public datasets also differ in equipment and task, so the gap can’t be put down to stroke alone. Decoders were adjusted to each person using unlabelled EEG.</p>
       <a class="link" href="#contact">Ask me about this work</a>
     </div>
     <div class="fig">
-      <h4>Trained on 109 healthy people</h4>
-      <div class="ppl" id="hl"></div>
-      <h4>Tested on 50 people with acute stroke</h4>
-      <div class="ppl on" id="st"></div>
+      <h4>Average accuracy on unseen people (guessing scores 50%)</h4>
+      <div class="bar"><span>Trained on healthy, tested on healthy</span><i style="width:70.8%"></i><b>71%</b></div>
+      <div class="bar on"><span>Trained on healthy, tested on stroke</span><i style="width:53.1%"></i><b>53%</b></div>
+      <div class="bar on"><span>Trained on stroke, tested on stroke</span><i style="width:50.8%"></i><b>51%</b></div>
     </div>
   </article>
 
@@ -239,7 +238,6 @@ footer div{display:flex;gap:8px 28px;flex-wrap:wrap}
   document.getElementById('grids').innerHTML=sets.map(([k,a,t])=>{
     let d='';for(let r=0;r<10;r++)for(let c=0;c<6;c++){const on=r%k===0&&c%k===0;d+=`<circle cx="${6+c*10}" cy="${6+r*10}" r="${on?3.8:1.4}" fill="var(--${on?'mark':'soft'})" opacity="${on?1:.45}"/>`}
     return `<div><svg viewBox="0 0 62 102" aria-hidden="true">${d}</svg><b>${a}</b><span>${t}</span></div>`}).join('');
-  for(const [id,n] of [['hl',109],['st',50]])document.getElementById(id).innerHTML='<i></i>'.repeat(n);
   document.getElementById('cct').innerHTML=[6.0,5.7,6.1,5.9,5.5,5.5].map((v,i)=>`<div class="bar on"><span>Participant ${i+1}</span><i style="width:${v/6.5*100}%;height:18px"></i><b style="font-size:18px">${v.toFixed(1)} ms</b></div>`).join('');
 }
 </script>
